@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>双人贪吃蛇 - 纯JavaScript游戏</title>
+    <style>
+        body {
+            font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            overflow: hidden; /* 防止页面滚动 */
+        }
+
+        html {
+            overflow: hidden; /* 确保html元素也不滚动 */
+        }
+
+        .game-container {
+            max-width: 1100px;
+            width: 100%;
+            display: flex;
+            flex-direction: row;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 1.5rem;
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin: 0 0 0.5rem 0;
+            font-size: 2.5rem;
+        }
+
+        .game-info {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            background-color: #f5f5f5;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            gap: 1rem;
+        }
+
+        .info-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            gap: 1rem;
+        }
+
+        .controls-row {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .score, .status, .death-reason {
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+
+        .score span {
+            color: #646cff;
+            font-weight: bold;
+            font-size: 1.4rem;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+        }
+
+        button {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 6px;
+            background-color: #646cff;
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1rem;
+        }
+
+        button:hover {
+            background-color: #535bf2;
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        #game-board {
+            display: grid;
+            grid-template-columns: repeat(25, 20px);
+            gap: 1px;
+            background-color: #333;
+            padding: 2px;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .cell {
+            width: 20px;
+            height: 20px;
+            background-color: #222;
+        }
+
+        .snake-head {
+            background-color: #4CAF50;
+            border-radius: 2px;
+        }
+
+        .snake-body {
+            background-color: #8BC34A;
+            border-radius: 1px;
+        }
+
+        .food {
+            background-color: #7CB342; /* Green food for green snake */
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* 双人模式布局调整 */
+        .scores {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .score {
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .score:nth-child(1) {
+            color: #4CAF50;
+        }
+
+        .score:nth-child(2) {
+            color: #2196F3;
+        }
+
+        .score span {
+            color: inherit;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        /* 玩家2颜色样式 */
+        .snake-head-p2 {
+            background-color: #2196F3;
+            border-radius: 2px;
+        }
+
+        .snake-body-p2 {
+            background-color: #64B5F6;
+            border-radius: 1px;
+        }
+
+        .food-p2 {
+            background-color: #2196F3; /* Blue food for blue snake */
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            justify-content: center;
+            padding: 1rem;
+            background-color: white;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 2px;
+        }
+
+        .snake-head-sample {
+            background-color: #4CAF50;
+        }
+
+        .snake-body-sample {
+            background-color: #8BC34A;
+        }
+
+        .food-sample {
+            background-color: #7CB342; /* Green food sample */
+            border-radius: 50%;
+        }
+
+        .game-over-message {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #FF5252;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            font-weight: bold;
+            animation: bounce 0.5s ease infinite alternate;
+            white-space: nowrap;
+        }
+
+        @keyframes bounce {
+            from { transform: translateX(-50%) translateY(0); }
+            to { transform: translateX(-50%) translateY(-5px); }
+        }
+
+        /* Left and right panels for horizontal layout */
+        .left-panel {
+            flex: 1;
+            min-width: 300px;
+            max-width: 400px;
+        }
+
+        .right-panel {
+            flex: 1;
+            min-width: 500px;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .game-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+            width: 100%;
+        }
+
+        /* Game rules styling */
+        .game-rules {
+            width: 100%;
+            background-color: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-top: 1.5rem;
+            border-left: 4px solid #646cff;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .game-rules h2 {
+            margin-top: 0;
+            color: #2c3e50;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .game-rules ul {
+            padding-left: 1.5rem;
+            margin-bottom: 0;
+        }
+
+        .game-rules li {
+            margin-bottom: 0.5rem;
+            line-height: 1.5;
+        }
+
+        .game-rules ul ul {
+            padding-left: 1.5rem;
+            margin-top: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .game-rules strong {
+            color: #2c3e50;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- 左侧：游戏规则 -->
+        <div class="left-panel">
+            <header>
+                <h1>🐍 双人贪吃蛇</h1>
+                <p>纯JavaScript游戏（无React，无构建工具）</p>
+            </header>
+
+            <div class="game-rules">
+                <h2>🎯 游戏规则</h2>
+                <ul>
+                    <li><strong>玩家1（绿蛇）</strong>: 使用 <strong>WASD</strong> 键控制 (W=上, S=下, A=左, D=右)</li>
+                    <li><strong>玩家2（蓝蛇）</strong>: 使用 <strong>方向键</strong> 控制</li>
+                    <li>每条蛇必须吃自己颜色的食物来增长和得分</li>
+                    <li>避免墙壁、自己的身体和对手的蛇</li>
+                    <li><strong>失败条件：</strong>
+                        <ul>
+                            <li>撞到墙壁</li>
+                            <li>撞到自己身体</li>
+                            <li>撞到对手的蛇</li>
+                            <li>吃了对手的食物</li>
+                        </ul>
+                    </li>
+                    <li><strong>控制：</strong> 空格键 = 暂停/继续, R键 = 重置游戏</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 右侧：游戏区域 -->
+        <div class="right-panel">
+            <div class="game-area">
+                <div class="game-info">
+                    <div class="info-row">
+                        <div class="scores">
+                            <div class="score">玩家1 (WASD): <span id="score1">0</span></div>
+                            <div class="score">玩家2 (方向键): <span id="score2">0</span></div>
+                        </div>
+                        <div class="status">状态: <span id="status">暂停</span></div>
+                        <div class="death-reason">原因: <span id="death-reason">-</span></div>
+                    </div>
+                    <div class="controls-row">
+                        <div class="controls">
+                            <button id="start-btn">▶️ 开始</button>
+                            <button id="reset-btn">🔄 重置</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="game-board"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game constants
+        const GRID_SIZE = 25;
+        const GAME_SPEED = 200; // ms
+
+        // Game state - Player 1 (WASD) - Green snake
+        let snake1 = [{ x: 5, y: 12 }, { x: 5, y: 13 }, { x: 5, y: 14 }];
+        let direction1 = 'UP';
+        let nextDirection1 = 'UP';
+        let food1 = { x: 2, y: 5 }; // Will be regenerated in init - Green food
+        let score1 = 0;
+
+        // Game state - Player 2 (Arrow Keys) - Blue snake
+        let snake2 = [{ x: 20, y: 12 }, { x: 20, y: 13 }, { x: 20, y: 14 }];
+        let direction2 = 'UP';
+        let nextDirection2 = 'UP';
+        let food2 = { x: 22, y: 5 }; // Will be regenerated in init - Blue food
+        let score2 = 0;
+
+        // Shared game state
+        let isRunning = false;
+        let gameOver = false;
+        let winner = null; // 'player1', 'player2', or null
+        let deathReason = null; // Reason for losing: 'wall', 'self', 'opponent_snake', 'opponent_food'
+        let gameLoop;
+
+        // DOM elements
+        const gameBoard = document.getElementById('game-board');
+        const scoreElement1 = document.getElementById('score1');
+        const scoreElement2 = document.getElementById('score2');
+        const statusElement = document.getElementById('status');
+        const deathReasonElement = document.getElementById('death-reason');
+        const startButton = document.getElementById('start-btn');
+        const resetButton = document.getElementById('reset-btn');
+
+        // Initialize game board
+        function initGameBoard() {
+            gameBoard.innerHTML = '';
+            for (let y = 0; y < GRID_SIZE; y++) {
+                for (let x = 0; x < GRID_SIZE; x++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.id = `cell-${x}-${y}`;
+                    gameBoard.appendChild(cell);
+                }
+            }
+        }
+
+        // Generate random food position, avoiding specified positions
+        function generateRandomFood(excludedPositions = []) {
+            let foodPos;
+            let attempts = 0;
+            do {
+                foodPos = {
+                    x: Math.floor(Math.random() * GRID_SIZE),
+                    y: Math.floor(Math.random() * GRID_SIZE),
+                };
+                attempts++;
+                if (attempts > 100) {
+                    // Fallback if grid is too full
+                    console.warn('Grid too full, using random position');
+                    break;
+                }
+            } while (excludedPositions.some(pos => pos.x === foodPos.x && pos.y === foodPos.y));
+            return foodPos;
+        }
+
+        // Helper function to get all occupied positions for food generation
+        function getAllOccupiedPositions() {
+            const positions = [];
+            snake1.forEach(segment => positions.push(segment));
+            snake2.forEach(segment => positions.push(segment));
+            positions.push(food1);
+            positions.push(food2);
+            return positions;
+        }
+
+        // Move player 1 snake (WASD) - Green snake
+        function moveSnake1() {
+            const head = snake1[0];
+            let newHead;
+
+            direction1 = nextDirection1;
+
+            switch (direction1) {
+                case 'UP':
+                    newHead = { x: head.x, y: head.y - 1 };
+                    break;
+                case 'DOWN':
+                    newHead = { x: head.x, y: head.y + 1 };
+                    break;
+                case 'LEFT':
+                    newHead = { x: head.x - 1, y: head.y };
+                    break;
+                case 'RIGHT':
+                    newHead = { x: head.x + 1, y: head.y };
+                    break;
+            }
+
+            // Check collisions - player 1 cannot hit walls, itself, player 2 snake, or player 2 food
+            if (checkWallCollision(newHead)) {
+                deathReason = 'wall';
+                winner = 'player2';
+                gameOver = true;
+                isRunning = false;
+                updateStatus();
+                return false;
+            } else if (checkSnakeCollision(newHead, snake1)) {
+                deathReason = 'self';
+                winner = 'player2';
+                gameOver = true;
+                isRunning = false;
+                updateStatus();
+                return false;
+            } else if (checkSnakeCollision(newHead, snake2)) {
+                deathReason = 'opponent_snake';
+                winner = 'player2';
+                gameOver = true;
+                isRunning = false;
+                updateStatus();
+                return false;
+            } else if (newHead.x === food2.x && newHead.y === food2.y) {
+                deathReason = 'opponent_food';
+                winner = 'player2';
+                gameOver = true;
+                isRunning = false;
+                updateStatus();
+                return false;
+            }
+
+            // Move snake
+            snake1 = [newHead, ...snake1.slice(0, -1)];
+
+            // Check food collision (only player 1's own food)
+            if (newHead.x === food1.x && newHead.y === food1.y) {
+                // Grow snake
+                const tail = snake1[snake1.length - 1];
+                const secondLast = snake1[snake1.length - 2];
+                let newTail;
+
+                if (!secondLast) {
+                    newTail = { ...tail };
+                } else {
+                    const dx = tail.x - secondLast.x;
+                    const dy = tail.y - secondLast.y;
+                    newTail = { x: tail.x + dx, y: tail.y + dy };
+                }
+
+                snake1.push(newTail);
+                food1 = generateRandomFood(getAllOccupiedPositions());
+                score1 += 10;
+                scoreElement1.textContent = score1;
+            }
+
+            return true;
+        }
+
+        // Move player 2 snake (Arrow Keys) - Blue snake
+        function moveSnake2() {
+            const head = snake2[0];
+            let newHead;
+
+            direction2 = nextDirection2;
+
+            switch (direction2) {
+                case 'UP':
+                    newHead = { x: head.x, y: head.y - 1 };
+                    break;
+                case 'DOWN':
+                    newHead = { x: head.x, y: head.y + 1 };
+                    break;
+                case 'LEFT':
+                    newHead = { x: head.x - 1, y: head.y };
+                    break;
+                case 'RIGHT':
+                    newHead = { x: head.x + 1, y: head.y };
+                    break;
+            }
+
+            // Check collisions - player 2 cannot hit walls, itself, player 1 snake, or player 1 food
+            if (checkWallCollision(newHead)) {
+                deathReason = 'wall';
+                winner = 'player1';
+                gameOver = true;
+                isRunning = false;
+                updateStatus();
+                return false;
+            } else if (checkSnakeCollision(newHead, snake2)) {
+                deathReason = 'self';
+                winner = 'player1';
+                gameOver = true;
+                isRunning = false;
+                updateStatus();
+                return false;
+            } else if (checkSnakeCollision(newHead, snake1)) {
+                deathReason = 'opponent_snake';
+                winner = 'player1';
+                gameOver = true;
+                isRunning = false;
+                updateStatus();
+                return false;
+            } else if (newHead.x === food1.x && newHead.y === food1.y) {
+                deathReason = 'opponent_food';
+                winner = 'player1';
+                gameOver = true;
+                isRunning = false;
+                updateStatus();
+                return false;
+            }
+
+            // Move snake
+            snake2 = [newHead, ...snake2.slice(0, -1)];
+
+            // Check food collision (only player 2's own food)
+            if (newHead.x === food2.x && newHead.y === food2.y) {
+                // Grow snake
+                const tail = snake2[snake2.length - 1];
+                const secondLast = snake2[snake2.length - 2];
+                let newTail;
+
+                if (!secondLast) {
+                    newTail = { ...tail };
+                } else {
+                    const dx = tail.x - secondLast.x;
+                    const dy = tail.y - secondLast.y;
+                    newTail = { x: tail.x + dx, y: tail.y + dy };
+                }
+
+                snake2.push(newTail);
+                food2 = generateRandomFood(getAllOccupiedPositions());
+                score2 += 10;
+                scoreElement2.textContent = score2;
+            }
+
+            return true;
+        }
+
+        // Check wall collision (shared)
+        function checkWallCollision(head) {
+            return head.x < 0 || head.x >= GRID_SIZE || head.y < 0 || head.y >= GRID_SIZE;
+        }
+
+        // Check if head collides with any segment of a snake
+        function checkSnakeCollision(head, snake) {
+            return snake.some(segment => segment.x === head.x && segment.y === head.y);
+        }
+
+        // Update game display for two players
+        function updateDisplay() {
+            // Clear all cells
+            for (let y = 0; y < GRID_SIZE; y++) {
+                for (let x = 0; x < GRID_SIZE; x++) {
+                    const cell = document.getElementById(`cell-${x}-${y}`);
+                    cell.className = 'cell';
+                }
+            }
+
+            // Draw player 1 snake (Arrow Keys)
+            snake1.forEach((segment, index) => {
+                const cell = document.getElementById(`cell-${segment.x}-${segment.y}`);
+                if (cell) {
+                    if (index === 0) {
+                        cell.className = 'cell snake-head'; // Green head
+                    } else {
+                        cell.className = 'cell snake-body'; // Light green body
+                    }
+                }
+            });
+
+            // Draw player 2 snake (WASD)
+            snake2.forEach((segment, index) => {
+                const cell = document.getElementById(`cell-${segment.x}-${segment.y}`);
+                if (cell) {
+                    if (index === 0) {
+                        cell.className = 'cell snake-head-p2'; // Blue head
+                    } else {
+                        cell.className = 'cell snake-body-p2'; // Light blue body
+                    }
+                }
+            });
+
+            // Draw player 1 food
+            const foodCell1 = document.getElementById(`cell-${food1.x}-${food1.y}`);
+            if (foodCell1) {
+                foodCell1.className = 'cell food'; // Red food (original color)
+            }
+
+            // Draw player 2 food
+            const foodCell2 = document.getElementById(`cell-${food2.x}-${food2.y}`);
+            if (foodCell2) {
+                foodCell2.className = 'cell food-p2'; // Orange food
+            }
+        }
+
+        // Update game status with winner information
+        // Convert death reason code to user-friendly text
+        function getDeathReasonText(reason) {
+            switch (reason) {
+                case 'wall': return '撞到墙壁';
+                case 'self': return '撞到自己身体';
+                case 'opponent_snake': return '撞到对手的蛇';
+                case 'opponent_food': return '吃了对手的食物';
+                default: return '-';
+            }
+        }
+
+        function updateStatus() {
+            if (gameOver) {
+                let loser = null;
+                if (winner === 'player1') {
+                    statusElement.textContent = '玩家1获胜！';
+                    statusElement.style.color = '#4CAF50';
+                    loser = 'player2';
+                } else if (winner === 'player2') {
+                    statusElement.textContent = '玩家2获胜！';
+                    statusElement.style.color = '#2196F3';
+                    loser = 'player1';
+                } else {
+                    statusElement.textContent = '游戏结束';
+                    statusElement.style.color = '#FF5252';
+                }
+
+                // Show death reason with player info
+                if (loser && deathReason) {
+                    const loserText = loser === 'player1' ? '玩家1' : '玩家2';
+                    const reasonText = getDeathReasonText(deathReason);
+                    deathReasonElement.textContent = `${loserText} 失败: ${reasonText}`;
+                    deathReasonElement.style.color = '#FF5252';
+                } else {
+                    deathReasonElement.textContent = '-';
+                    deathReasonElement.style.color = '#666';
+                }
+
+                startButton.textContent = '▶️ 开始';
+            } else if (isRunning) {
+                statusElement.textContent = '游戏中';
+                statusElement.style.color = '#4CAF50';
+                // Clear death reason during gameplay
+                deathReasonElement.textContent = '-';
+                deathReasonElement.style.color = '#666';
+                startButton.textContent = '⏸️ 暂停';
+            } else {
+                statusElement.textContent = '暂停';
+                statusElement.style.color = '#FF9800';
+                // Clear death reason when paused
+                deathReasonElement.textContent = '-';
+                deathReasonElement.style.color = '#666';
+                startButton.textContent = '▶️ 开始';
+            }
+        }
+
+        // Move both snakes in one game tick
+        function moveBothSnakes() {
+            const success1 = moveSnake1();
+            const success2 = moveSnake2();
+            return success1 && success2; // Both must succeed
+        }
+
+        // Toggle game state
+        function toggleGame() {
+            if (gameOver) {
+                resetGame();
+                return;
+            }
+
+            isRunning = !isRunning;
+            updateStatus();
+
+            if (isRunning) {
+                gameLoop = setInterval(() => {
+                    if (!moveBothSnakes()) {
+                        clearInterval(gameLoop);
+                    }
+                    updateDisplay();
+                }, GAME_SPEED);
+            } else {
+                clearInterval(gameLoop);
+            }
+        }
+
+        // Reset game for two players
+        function resetGame() {
+            clearInterval(gameLoop);
+            // Player 1 (WASD) - Green snake
+            snake1 = [{ x: 5, y: 12 }, { x: 5, y: 13 }, { x: 5, y: 14 }];
+            direction1 = 'UP';
+            nextDirection1 = 'UP';
+            score1 = 0;
+            scoreElement1.textContent = score1;
+
+            // Player 2 (Arrow Keys) - Blue snake
+            snake2 = [{ x: 20, y: 12 }, { x: 20, y: 13 }, { x: 20, y: 14 }];
+            direction2 = 'UP';
+            nextDirection2 = 'UP';
+            score2 = 0;
+            scoreElement2.textContent = score2;
+
+            // Generate initial food positions
+            food1 = generateRandomFood([...snake1, ...snake2]);
+            food2 = generateRandomFood([...snake1, ...snake2, food1]);
+
+            // Reset shared state
+            isRunning = false;
+            gameOver = false;
+            winner = null;
+            deathReason = null;
+
+            updateStatus();
+            updateDisplay();
+        }
+
+        // Update direction for a specific player with 180-degree turn prevention
+        function updateDirection(newDirection, player) {
+            if (!newDirection) return;
+
+            const oppositeDirections = {
+                UP: 'DOWN',
+                DOWN: 'UP',
+                LEFT: 'RIGHT',
+                RIGHT: 'LEFT',
+            };
+
+            if (player === 'player1') {
+                if (oppositeDirections[direction1] !== newDirection) {
+                    nextDirection1 = newDirection;
+                }
+            } else if (player === 'player2') {
+                if (oppositeDirections[direction2] !== newDirection) {
+                    nextDirection2 = newDirection;
+                }
+            }
+        }
+
+        // Handle keyboard input for two players
+        function handleKeyPress(e) {
+            if (e.key === ' ') {
+                toggleGame();
+                e.preventDefault();
+            } else if (e.key === 'r' || e.key === 'R') {
+                resetGame();
+            } else {
+                // Player 1: WASD control (W=up, S=down, A=left, D=right) - Left side of keyboard
+                let newDirection1;
+                switch (e.key.toLowerCase()) {
+                    case 'w':
+                        newDirection1 = 'UP';
+                        e.preventDefault(); // Prevent page scrolling
+                        break;
+                    case 's':
+                        newDirection1 = 'DOWN';
+                        e.preventDefault(); // Prevent page scrolling
+                        break;
+                    case 'a':
+                        newDirection1 = 'LEFT';
+                        e.preventDefault(); // Prevent page scrolling
+                        break;
+                    case 'd':
+                        newDirection1 = 'RIGHT';
+                        e.preventDefault(); // Prevent page scrolling
+                        break;
+                }
+
+                // Player 2: Arrow keys control - Right side of keyboard
+                let newDirection2;
+                switch (e.key) {
+                    case 'ArrowUp':
+                        newDirection2 = 'UP';
+                        e.preventDefault(); // Prevent page scrolling
+                        break;
+                    case 'ArrowDown':
+                        newDirection2 = 'DOWN';
+                        e.preventDefault(); // Prevent page scrolling
+                        break;
+                    case 'ArrowLeft':
+                        newDirection2 = 'LEFT';
+                        e.preventDefault(); // Prevent page scrolling
+                        break;
+                    case 'ArrowRight':
+                        newDirection2 = 'RIGHT';
+                        e.preventDefault(); // Prevent page scrolling
+                        break;
+                }
+
+                // Update directions for both players
+                updateDirection(newDirection1, 'player1');
+                updateDirection(newDirection2, 'player2');
+            }
+        }
+
+        // Initialize game
+        function initGame() {
+            initGameBoard();
+            resetGame(); // Initialize with proper two-player state
+
+            // Event listeners
+            startButton.addEventListener('click', toggleGame);
+            resetButton.addEventListener('click', resetGame);
+            document.addEventListener('keydown', handleKeyPress);
+
+            // 双人模式说明
+            console.log('双人贪吃蛇 - 双人模式');
+            console.log('玩家1 (绿蛇, WASD): W=上, S=下, A=左, D=右');
+            console.log('玩家2 (蓝蛇, 方向键): 方向键控制');
+            console.log('空格键: 暂停/继续游戏');
+            console.log('R键: 重置游戏');
+            console.log('规则: 每条蛇吃自己颜色的食物。碰到对手的蛇或食物会输！');
+        }
+
+        // Start the game
+        initGame();
+    </script>
+</body>
+</html>
