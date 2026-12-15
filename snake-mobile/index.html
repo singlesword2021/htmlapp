@@ -303,18 +303,18 @@
     return p;
   }
 
-  function newGame() {
+  function newGame(autoStart) {
     snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
     dir = 'RIGHT'; pendingDir = 'RIGHT';
     food = randomFood();
     score = 0; stepMs = BASE_SPEED;
-    running = true; paused = false; over = false;
+    running = true; paused = !autoStart; over = false;
     scoreEl.textContent = '0';
-    stateEl.textContent = '▶ 进行中';
-    pauseBtn.textContent = '⏸️';
+    stateEl.textContent = autoStart ? '▶ 进行中' : '✅ 就绪';
+    pauseBtn.textContent = paused ? '▶️' : '⏸️';
     clearTimeout(timer);
-    schedule();
-    sndStart();
+    if (autoStart) { schedule(); sndStart(); }
+    draw();
   }
 
   function schedule() {
@@ -545,7 +545,7 @@
   ovBtn.addEventListener('click', function () {
     audio(); // 解锁音频
     overlay.classList.remove('show');
-    newGame();
+    newGame(true);
   });
 
   // ===== 页面隐藏自动暂停 =====
@@ -556,6 +556,40 @@
   // ===== 启动 =====
   resize();
   window.addEventListener('resize', resize);
+
+  // 初始：生成蛇 + 食物，棋盘可见（就绪状态，不自动开跑）
+  newGame(false);
+  // 开始面板：仅首次展示玩法提示；点「开始游戏」真正开始
+  overlay.classList.add('show');
+
+  // ===== 测试钩子（无副作用，供自动化测试验证状态用） =====
+  if (typeof window !== 'undefined') {
+    window.__SNAKE_TEST__ = {
+      getState: function () {
+        return {
+          snake: snake.map(function (s) { return { x: s.x, y: s.y }; }),
+          dir: dir,
+          food: { x: food.x, y: food.y },
+          score: score,
+          running: running,
+          paused: paused,
+          over: over,
+          stepMs: stepMs
+        };
+      },
+      turn: turn,
+      setFood: function (x, y) { food = { x: x, y: y }; },
+      setSnake: function (pts) { snake = pts.map(function (p) { return { x: p.x, y: p.y }; }); },
+      setDir: function (d) { dir = d; pendingDir = d; },
+      setSpeed: function (ms) { stepMs = ms; },
+      start: function () {
+        audio();
+        overlay.classList.remove('show');
+        newGame(true);
+      }
+    };
+  }
+
   renderLoop();
 })();
 </script>
