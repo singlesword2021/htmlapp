@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f172a">
+<title>🐍 贪吃蛇 · 选择模式</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: radial-gradient(120% 90% at 50% 0%, #1e293b 0%, #0f172a 60%, #020617 100%);
+    color: #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100dvh;
+    padding: 24px 16px;
+  }
+  .wrap { width: 100%; max-width: 480px; text-align: center; }
+  .logo { font-size: 56px; line-height: 1; margin-bottom: 6px; }
+  h1 { font-size: 30px; font-weight: 800; margin-bottom: 4px; }
+  .sub { color: #94a3b8; font-size: 14px; margin-bottom: 28px; }
+  .cards { display: flex; flex-direction: column; gap: 16px; }
+  .card {
+    display: block; text-decoration: none; color: inherit;
+    background: rgba(255,255,255,.06);
+    border: 1px solid #334155;
+    border-radius: 20px;
+    padding: 20px 22px;
+    text-align: left;
+    transition: transform .12s ease, background .12s ease, border-color .12s ease;
+  }
+  .card:active { transform: scale(.97); background: rgba(74,222,128,.08); border-color: #4ade80; }
+  .card .emoji { font-size: 34px; }
+  .card .name { font-size: 20px; font-weight: 700; margin: 8px 0 4px; }
+  .card .desc { font-size: 13px; color: #94a3b8; line-height: 1.6; }
+  .card .tags { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag {
+    font-size: 11px; color: #bbf7d0; background: rgba(74,222,128,.12);
+    border: 1px solid rgba(74,222,128,.3); border-radius: 99px; padding: 2px 10px;
+  }
+  .tag.blue { color: #bfdbfe; background: rgba(59,130,246,.12); border-color: rgba(59,130,246,.3); }
+  .tag.gray { color: #cbd5e1; background: rgba(148,163,184,.12); border-color: rgba(148,163,184,.3); }
+  .card .go { margin-top: 14px; text-align: center; }
+  .btn {
+    display: inline-block;
+    border-radius: 999px;
+    padding: 10px 34px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .card.green .btn { background: linear-gradient(135deg, #4ade80, #22c55e); color: #052e16; }
+  .card.blue .btn { background: linear-gradient(135deg, #60a5fa, #2563eb); color: #eff6ff; }
+  .back {
+    display: inline-block;
+    margin-top: 26px;
+    font-size: 13px;
+    color: #64748b;
+    text-decoration: none;
+    border: 1px solid #334155;
+    border-radius: 99px;
+    padding: 8px 22px;
+  }
+  .back:active { background: #334155; }
+  footer { margin-top: 18px; color: #475569; font-size: 11px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">🐍</div>
+  <h1>贪吃蛇</h1>
+  <p class="sub">先选一个模式，开始吧！<br>Choose your mode</p>
+
+  <div class="cards">
+    <a class="card green" href="single.html">
+      <div class="emoji">📱</div>
+      <div class="name">单人版</div>
+      <div class="desc">一个人挑战高分：触屏滑动或虚拟方向键控制，吃食物变长变快，难度递增</div>
+      <div class="tags">
+        <span class="tag">📱 手机触屏</span>
+        <span class="tag">⌨️ 键盘也行</span>
+        <span class="tag">🏆 最高纪录</span>
+      </div>
+      <div class="go"><span class="btn">开始单人游戏 →</span></div>
+    </a>
+
+    <a class="card blue" href="duo.html">
+      <div class="emoji">👥</div>
+      <div class="name">双人版</div>
+      <div class="desc">双蛇对战：绿蛇 WASD、蓝蛇方向键，吃自己的食物得分，撞对手或抢食就输</div>
+      <div class="tags">
+        <span class="tag">⌨️ 同一键盘对战</span>
+        <span class="tag">⚔️ 经典对决</span>
+        <span class="tag gray">💻 建议电脑</span>
+      </div>
+      <div class="go"><span class="btn">开始双人对战 →</span></div>
+    </a>
+  </div>
+
+  <a class="back" href="../index.html">← 返回工具集首页</a>
+  <footer>LocalCoder · 贪吃蛇合集</footer>
+</div>
+</body>
+</html>
