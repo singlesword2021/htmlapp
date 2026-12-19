@@ -339,9 +339,10 @@ function onDown(e){
   startCharge();
 }
 function onUp(e){
-  e.preventDefault();
+  // 只在真正蓄力中才拦截默认行为；否则（如点按钮）放行，避免吞掉 click
   if (!pressing) return;
   pressing = false;
+  e.preventDefault();
   doJump();
 }
 canvas.addEventListener('mousedown', onDown);
