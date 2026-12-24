@@ -97,8 +97,8 @@
   @keyframes popIn { 0% { opacity: 0; transform: translateY(14px) scale(.85);} 60% { opacity: 1; transform: translateY(-2px) scale(1.06);} 100% { opacity: 1; transform: none;} }
 
   /* ---------- 礼物 ---------- */
-  .gifts { display: flex; gap: 14px; margin-top: 22px; z-index: 3; opacity: 0; }
-  .gifts.pop { animation: giftPop .7s cubic-bezier(.2,.9,.3,1.4) both; }
+  .gifts { display: flex; gap: 14px; margin-top: 22px; z-index: 3; opacity: 0; pointer-events: none; }
+  .gifts.in { opacity: 1; pointer-events: auto; animation: giftPop .7s cubic-bezier(.2,.9,.3,1.4) both; }
   @keyframes giftPop { from { opacity: 0; transform: translateY(18px) scale(.9);} to { opacity: 1; transform: none;} }
   .gift {
     border: 1px solid rgba(255,255,255,.16); cursor: pointer; font-family: inherit;
@@ -585,7 +585,7 @@
       // 礼物盒跟着弹出来
       setTimeout(function () {
         var g = document.getElementById('gifts');
-        g.classList.remove('pop'); void g.offsetWidth; g.classList.add('pop');
+        g.classList.remove('in'); void g.offsetWidth; g.classList.add('in');
       }, 900);
     }
   }
