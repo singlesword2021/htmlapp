@@ -43,7 +43,7 @@
   @keyframes fadeUp { from { opacity: 0; transform: translateY(16px);} to { opacity: 1; transform: none;} }
 
   /* ---------- 舞台 ---------- */
-  .stage { position: relative; width: 100%; padding-top: 132px; display: flex; justify-content: center; }
+  .stage { position: relative; width: 100%; padding-top: 172px; display: flex; justify-content: center; }
 
   /* ---------- 圣诞老人马车 ---------- */
   .sleigh {
@@ -97,7 +97,7 @@
   @keyframes popIn { 0% { opacity: 0; transform: translateY(14px) scale(.85);} 60% { opacity: 1; transform: translateY(-2px) scale(1.06);} 100% { opacity: 1; transform: none;} }
 
   /* ---------- 礼物 ---------- */
-  .gifts { display: flex; gap: 14px; margin-top: 22px; z-index: 3; }
+  .gifts { display: flex; gap: 14px; margin-top: 22px; z-index: 3; opacity: 0; }
   .gifts.pop { animation: giftPop .7s cubic-bezier(.2,.9,.3,1.4) both; }
   @keyframes giftPop { from { opacity: 0; transform: translateY(18px) scale(.9);} to { opacity: 1; transform: none;} }
   .gift {
@@ -148,7 +148,7 @@
   @media (max-width: 420px) {
     .gift { padding: 12px 14px 10px; }
     .gift .emoji { font-size: 28px; }
-    .stage { padding-top: 118px; }
+    .stage { padding-top: 142px; }
   }
   @media (prefers-reduced-motion: reduce) {
     * { animation-duration: .001s !important; animation-iteration-count: 1 !important; }
@@ -557,7 +557,7 @@
     var w = sleigh.offsetWidth, h = sleigh.offsetHeight;
     var treeTop = tree.offsetTop;                    // 相对 stage
     var startX = -w * 0.75, startY = sh * 0.62;
-    var endX = sw * 0.5, endY = Math.max(20, treeTop - h * 0.34);
+    var endX = sw * 0.5, endY = Math.max(10, treeTop - h * 0.5 + 8);
 
     var DUR = 6200, t0 = performance.now();
 
